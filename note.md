@@ -68,4 +68,87 @@ Add this line at the bottom:
 
 and then run skaffold dev command again to run/verify the application 
 
+## How to logs system so that we can see the logs of all services in one place like loki/promotheus/grafana and jaeger
 
+first go to services/api-gateway folder and install 
+visit: https://www.npmjs.com/package/nestjs-pino
+```
+npm i nestjs-pino pino-http
+```
+and apply configurations in main.ts file and app.module.ts file according to document of package.
+
+Configuration setup: 
+```
+Step 1: Configure LoggerModule.forRoot()
+pinoHttp: {
+    level: process.env.LOG_LEVEL || 'info',
+
+    transport:
+      process.env.NODE_ENV !== 'production'
+        ? {
+            target: 'pino-pretty',
+            options: {
+              colorize: true,
+              singleLine: true,
+            },
+          }
+        : undefined,
+
+    autoLogging: true,
+
+    timestamp: true,
+  },
+
+Step 2: Add Request ID
+
+Every request should have a unique ID.
+import { randomUUID } from 'crypto';
+
+LoggerModule.forRoot({
+  pinoHttp: {
+    genReqId(req) {
+      return req.headers['x-request-id'] || randomUUID();
+    },
+  },
+});
+
+Step 3: Add Service Name
+
+LoggerModule.forRoot({
+  pinoHttp: {
+    base: {
+      service: 'api-gateway',
+      environment: process.env.NODE_ENV,
+    },
+  },
+});
+
+Step 4: Add Serializers
+
+Reduce unnecessary request data.
+
+serializers: {
+  req(req) {
+    return {
+      id: req.id,
+      method: req.method,
+      url: req.url,
+    };
+  },
+
+  res(res) {
+    return {
+      statusCode: res.statusCode,
+    };
+  },
+},
+
+```
+
+
+
+# Now install validations in api-gateway service
+```
+npm install class-validator class-transformer
+```
+and apply configurations in main.ts file (if required)
