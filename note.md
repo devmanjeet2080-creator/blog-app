@@ -49,4 +49,23 @@ Note: before run this command , start Kubernetes first from desktop.
 
 9: setup Ingress-nginx controller
 visit here : https://kubernetes.github.io/ingress-nginx/deploy/
+To install ingress-nginx controller run below command -
+```
+kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.11.1/deploy/static/provider/cloud/deploy.yaml 
+```
+To setup ingress , create below file inside infra/k8s folder - 
+ingress-srv.yaml
+
+10: after creating ingress-srv.yaml, setup the host in /etc/hosts file
+
+```
+sudo nano /etc/hosts
+
+Add this line at the bottom:
+
+127.0.0.1 blog.dev
+```
+
+and then run skaffold dev command again to run/verify the application 
+
 
